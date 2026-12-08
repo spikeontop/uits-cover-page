@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UITS Cover Page Generator — Lab Report & Assignment</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <style>
+    :root {
+      --primary: #7f1722;
+      --primary-dark: #5e1018;
+      --navy: #1c244b;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    /* Top Header */
+    .topbar {
+      background: linear-gradient(135deg, var(--primary) 0%, #4c0d14 100%);
+      color: #fff;
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .topbar-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .topbar-badge {
+      background: rgba(255, 255, 255, 0.16);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.5px;
+    }
+
+    .topbar h1 {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 9px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.18s ease;
+    }
+
+    .btn-download {
+      background: #ffffff;
+      color: var(--primary);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+    }
+
+    .btn-download:hover {
+      background: #f8fafc;
+      transform: translateY(-1px);
+    }
+
+    .btn-print {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+
+    .btn-print:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #1e293b;
+      padding: 7px 12px;
+      font-size: 12.5px;
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e1;
+    }
+
+    /* Main Workspace */
+    .workspace {
+      max-width: 1440px;
+      margin: 22px auto;
+      padding: 0 18px 40px;
+      display: grid;
+      grid-template-columns: 430px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    /* Form Panel */
+    .panel {
+      background: var(--card);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      padding: 20px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--primary);
+      margin: 18px 0 10px;
+      padding-bottom: 5px;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .section-title:first-child {
+      margin-top: 0;
+    }
+
+    .type-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .type-toggle button {
+      border: none;
+      background: transparent;
+      padding: 9px 12px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 13.5px;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .type-toggle button.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(127, 23, 34, 0.3);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 11px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    .form-group label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 13.5px;
+      font-family: inherit;
+      color: var(--text);
+      background: #fff;
+      transition: border-color 0.15s;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(127, 23, 34, 0.1);
+    }
+
+    .form-group textarea {
+      resize: vertical;
+      min-height: 58px;
+    }
+
+    .asset-controls {
+      background: #f8fafc;
+      border: 1px dashed #94a3b8;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .asset-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .asset-row input[type="file"] {
+      font-size: 11.5px;
+      max-width: 190px;
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    /* Preview Area */
+    .preview-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: #cbd5e1;
+      border-radius: 12px;
+      padding: 24px 16px;
+      border: 1px solid #94a3b8;
+      overflow-x: auto;
+    }
+
+    .preview-hint {
+      font-size: 12.5px;
+      color: #334155;
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+
+    /* Exact A4 Page Styling (210mm x 297mm) */
+    #a4-page {
+      width: 210mm;
+      min-height: 297mm;
+      height: 297mm;
+      background: #ffffff;
+      padding: 18mm 22mm 20mm 24mm;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.25);
+      position: relative;
+      overflow: hidden;
+      font-family: "Times New Roman", Times, serif;
+      color: #000000;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Centered Watermark Seal */
+    .watermark-layer {
+      position: absolute;
+      top: 53%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 118mm;
+      height: 118mm;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.11;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .watermark-layer img,
+    .watermark-layer svg {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .page-content {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    /* University Header Banner */
+    .header-banner {
+      width: 100%;
+      margin-bottom: 11mm;
+    }
+
+    .header-banner img,
+    .header-banner svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Document Type Heading */
+    .doc-heading {
+      text-align: center;
+      font-size: 20pt;
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      text-decoration-thickness: 1.5px;
+      letter-spacing: 0.5px;
+      margin-bottom: 9mm;
+      text-transform: uppercase;
+    }
+
+    /* Key-Value Aligned Tables */
+    .meta-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14pt;
+      line-height: 1.38;
+      margin-bottom: 14mm;
+    }
+
+    .meta-table td {
+      vertical-align: top;
+      padding: 2px 0;
+    }
+
+    .meta-label {
+      width: 47mm;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .meta-colon {
+      width: 6mm;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .meta-value {
+      font-weight: 400;
+      word-break: break-word;
+    }
+
+    /* Submitted To / Submitted By Sections */
+    .sub-section {
+      margin-bottom: 14mm;
+      font-size: 14pt;
+      line-height: 1.4;
+    }
+
+    .sub-heading {
+      font-size: 15.5pt;
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      text-decoration-thickness: 1.2px;
+      margin-bottom: 4.5mm;
+    }
+
+    .teacher-details p {
+      margin: 0;
+      font-size: 14pt;
+      line-height: 1.42;
+    }
+
+    .student-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14pt;
+      line-height: 1.38;
+    }
+
+    .student-table td {
+      vertical-align: top;
+      padding: 1.5px 0;
+    }
+
+    .student-label {
+      width: 47mm;
+      font-weight: 700;
+    }
+
+    .student-colon {
+      width: 6mm;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    /* Submission Date Row */
+    .date-row {
+      margin-top: 2mm;
+      font-size: 14.5pt;
+      display: flex;
+      align-items: baseline;
+    }
+
+    .date-label {
+      width: 47mm;
+      font-weight: 700;
+    }
+
+    .date-colon {
+      width: 6mm;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .date-value {
+      font-weight: 400;
+    }
+
+    sup {
+      font-size: 0.68em;
+      line-height: 0;
+    }
+
+    /* Responsive Scaling for Small Screens */
+    @media (max-width: 1120px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      #a4-page {
+        transform-origin: top center;
+      }
+    }
+
+    @media (max-width: 820px) {
+      .preview-wrapper {
+        padding: 14px 8px;
+      }
+      #a4-page {
+        zoom: 0.46;
+      }
+    }
+
+    /* Native Print Styles */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 0;
+      }
+      body {
+        background: #fff !important;
+      }
+      .topbar,
+      .panel,
+      .preview-hint {
+        display: none !important;
+      }
+      .workspace {
+        display: block;
+        margin: 0;
+        padding: 0;
+      }
+      .preview-wrapper {
+        background: transparent;
+        border: none;
+        padding: 0;
+        overflow: visible;
+      }
+      #a4-page {
+        box-shadow: none !important;
+        margin: 0 !important;
+        zoom: 1 !important;
+        width: 210mm !important;
+        height: 297mm !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <header class="topbar">
+    <div class="topbar-title">
+      <span class="topbar-badge">UITS</span>
+      <h1>Lab Report & Assignment Cover Page Generator</h1>
+    </div>
+    <div class="topbar-actions">
+      <button type="button" class="btn btn-download" id="btnDownloadPdf">
+        ⬇ Download A4 PDF
+      </button>
+      <button type="button" class="btn btn-print" onclick="window.print()">
+        🖨 Print / Save PDF
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="workspace">
+    <!-- Left Editor Panel -->
+    <section class="panel" aria-label="Cover Page Form">
+      <div class="section-title">
+        <span>1. Document Type</span>
+        <button type="button" class="btn btn-secondary" id="btnLoadSample">Switch Sample</button>
+      </div>
+
+      <div class="type-toggle">
+        <button type="button" id="tabLab" class="active">LAB REPORT</button>
+        <button type="button" id="tabAssignment">ASSIGNMENT</button>
+      </div>
+
+      <div class="section-title">
+        <span>2. Course & Topic Details</span>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group full">
+          <label for="courseTitle">Course Title</label>
+          <input type="text" id="courseTitle" value="Biopharmaceutics-I Practical" />
+        </div>
+
+        <div class="form-group">
+          <label for="courseCode">Course Code</label>
+          <input type="text" id="courseCode" value="BPH0916323P" />
+        </div>
+
+        <div class="form-group">
+          <label for="itemNo" id="labelItemNo">Experiment No</label>
+          <input type="text" id="itemNo" value="01" />
+        </div>
+
+        <div class="form-group full">
+          <label for="itemName" id="labelItemName">Experiment Name</label>
+          <textarea id="itemName">Disintegration Test</textarea>
+        </div>
+      </div>
+
+      <div class="section-title">
+        <span>3. Submitted To (Faculty)</span>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group full">
+          <label for="teacherName">Faculty Name</label>
+          <input type="text" id="teacherName" value="Saurav Howlader" />
+        </div>
+
+        <div class="form-group full">
+          <label for="teacherDesignation">Designation & Department</label>
+          <input type="text" id="teacherDesignation" value="Assistant Professor, Department of Pharmacy" />
+        </div>
+
+        <div class="form-group full">
+          <label for="teacherUniversity">University Name</label>
+          <input type="text" id="teacherUniversity" value="University of Information Technology and Sciences" />
+        </div>
+      </div>
+
+      <div class="section-title">
+        <span>4. Submitted By (Student)</span>
+        <button type="button" class="btn btn-secondary" id="btnSaveProfile" title="Save student details in browser">Save Info</button>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group full">
+          <label for="studentName">Student Name</label>
+          <input type="text" id="studentName" value="Md. Jahid Hasan Jewel" />
+        </div>
+
+        <div class="form-group">
+          <label for="studentId">Student ID</label>
+          <input type="text" id="studentId" value="0432410011091027" />
+        </div>
+
+        <div class="form-group">
+          <label for="studentBatch">Batch</label>
+          <input type="text" id="studentBatch" value="21th" />
+        </div>
+
+        <div class="form-group">
+          <label for="studentSemester">Semester</label>
+          <input type="text" id="studentSemester" value="6th (Autumn 2026)" />
+        </div>
+
+        <div class="form-group">
+          <label for="studentDept">Department</label>
+          <input type="text" id="studentDept" value="Pharmacy" />
+        </div>
+
+        <div class="form-group full">
+          <label for="submissionDate">Submission Date (Leave blank if needed)</label>
+          <input type="text" id="submissionDate" placeholder="e.g., 06-08-2026" value="" />
+        </div>
+      </div>
+
+      <div class="section-title">
+        <span>5. Logo & Watermark Settings</span>
+      </div>
+
+      <div class="asset-controls">
+        <div>
+          Status: <span class="status-pill" id="assetStatus">High-Res UITS Vector Ready</span>
+        </div>
+        <p style="margin-top: 4px;">
+          Auto-loads <code>new_logo.png</code> &amp; <code>University_of_Information_Technology_and_Sciences_Seal.png</code> when placed in the same GitHub folder, or upload custom files below:
+        </p>
+        <div class="asset-row">
+          <label for="uploadHeader">Header Logo:</label>
+          <input type="file" id="uploadHeader" accept="image/*" />
+        </div>
+        <div class="asset-row">
+          <label for="uploadSeal">Watermark Seal:</label>
+          <input type="file" id="uploadSeal" accept="image/*" />
+        </div>
+        <div class="asset-row">
+          <label for="watermarkOpacity">Watermark Opacity:</label>
+          <input type="range" id="watermarkOpacity" min="0.04" max="0.25" step="0.01" value="0.11" style="width: 140px;" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Right A4 Live Preview -->
+    <section class="preview-wrapper" aria-label="A4 Live Preview">
+      <div class="preview-hint">Live A4 Page Preview (210mm × 297mm)</div>
+
+      <div id="a4-page">
+        <!-- Centered Background Watermark -->
+        <div class="watermark-layer" id="watermarkContainer"></div>
+
+        <!-- Foreground Cover Content -->
+        <div class="page-content">
+          <!-- Top UITS Header Logo -->
+          <div class="header-banner" id="headerLogoContainer"></div>
+
+          <!-- Document Title -->
+          <h2 class="doc-heading" id="pvDocType">LAB REPORT</h2>
+
+          <!-- Course & Experiment/Assignment Table -->
+          <table class="meta-table">
+            <tr>
+              <td class="meta-label">Course Title</td>
+              <td class="meta-colon">:</td>
+              <td class="meta-value" id="pvCourseTitle">Biopharmaceutics-I Practical</td>
+            </tr>
+            <tr>
+              <td class="meta-label">Course Code</td>
+              <td class="meta-colon">:</td>
+              <td class="meta-value" id="pvCourseCode">BPH0916323P</td>
+            </tr>
+            <tr>
+              <td class="meta-label" id="pvItemNoLabel">Experiment No</td>
+              <td class="meta-colon">:</td>
+              <td class="meta-value" id="pvItemNo">01</td>
+            </tr>
+            <tr>
+              <td class="meta-label" id="pvItemNameLabel">Experiment Name</td>
+              <td class="meta-colon">:</td>
+              <td class="meta-value" id="pvItemName">Disintegration Test</td>
+            </tr>
+          </table>
+
+          <!-- Submitted To -->
+          <div class="sub-section">
+            <div class="sub-heading">Submitted To:</div>
+            <div class="teacher-details">
+              <p id="pvTeacherName">Saurav Howlader</p>
+              <p id="pvTeacherDesignation">Assistant Professor, Department of Pharmacy</p>
+              <p id="pvTeacherUniversity">University of Information Technology and Sciences</p>
+            </div>
+          </div>
+
+          <!-- Submitted By -->
+          <div class="sub-section" style="margin-bottom: 11mm;">
+            <div class="sub-heading">Submitted By:</div>
+            <table class="student-table">
+              <tr>
+                <td class="student-label">Name</td>
+                <td class="student-colon">:</td>
+                <td id="pvStudentName">Md. Jahid Hasan Jewel</td>
+              </tr>
+              <tr>
+                <td class="student-label">ID</td>
+                <td class="student-colon">:</td>
+                <td id="pvStudentId">0432410011091027</td>
+              </tr>
+              <tr>
+                <td class="student-label">Batch</td>
+                <td class="student-colon">:</td>
+                <td id="pvStudentBatch">21th</td>
+              </tr>
+              <tr>
+                <td class="student-label">Semester</td>
+                <td class="student-colon">:</td>
+                <td id="pvStudentSemester">6<sup>th</sup> (Autumn 2026)</td>
+              </tr>
+              <tr>
+                <td class="student-label">Department</td>
+                <td class="student-colon">:</td>
+                <td id="pvStudentDept">Pharmacy</td>
+              </tr>
+            </table>
+          </div>
+
+          <!-- Submission Date -->
+          <div class="date-row">
+            <span class="date-label">Submission Date</span>
+            <span class="date-colon">:</span>
+            <span class="date-value" id="pvSubmissionDate"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Built-in crisp SVG replicas matching the exact UITS Seal & Header Banner
+    const DEFAULT_SEAL_SVG = `
+      <svg viewBox="0 0 360 390" xmlns="http://www.w3.org/2000/svg">
+        <path d="M25,18 L335,18 L335,230 C335,310 180,375 180,375 C180,375 25,310 25,230 Z" fill="#ffffff" stroke="#111111" stroke-width="8"/>
+        <path d="M58,45 L302,45 L302,222 C302,285 180,342 180,342 C180,342 58,285 58,222 Z" fill="none" stroke="#111111" stroke-width="3.5"/>
+        <text x="180" y="102" text-anchor="middle" font-family="Arial Black, Impact, sans-serif" font-weight="900" font-size="64" fill="#7f1722" letter-spacing="4">UITS</text>
+        <!-- 5 Stars -->
+        <polygon points="180,108 184,119 196,119 186,126 190,137 180,130 170,137 174,126 164,119 176,119" fill="#7f1722"/>
+        <polygon points="148,116 151,124 159,124 152,129 155,137 148,132 141,137 144,129 137,124 145,124" fill="#7f1722"/>
+        <polygon points="212,116 215,124 223,124 216,129 219,137 212,132 205,137 208,129 201,124 209,124" fill="#7f1722"/>
+        <circle cx="122" cy="133" r="4.5" fill="#7f1722"/>
+        <circle cx="238" cy="133" r="4.5" fill="#7f1722"/>
+        <!-- Flame -->
+        <path d="M180,140 C192,155 194,172 182,182 C186,170 180,164 176,170 C172,175 175,182 175,182 C164,173 168,154 180,140 Z" fill="#7f1722"/>
+        <!-- Open Book -->
+        <path d="M178,195 L125,182 L125,252 L178,268 Z" fill="#1c244b"/>
+        <path d="M182,195 L235,182 L235,252 L182,268 Z" fill="#1c244b"/>
+        <path d="M120,188 L113,186 L113,256 L176,273 L120,254 Z" fill="#1c244b"/>
+        <path d="M240,188 L247,186 L247,256 L184,273 L240,254 Z" fill="#1c244b"/>
+        <!-- Laurel Branches -->
+        <path d="M150,295 C105,275 88,235 90,192" fill="none" stroke="#7f1722" stroke-width="3.5" stroke-dasharray="6,5"/>
+        <path d="M210,295 C255,275 272,235 270,192" fill="none" stroke="#7f1722" stroke-width="3.5" stroke-dasharray="6,5"/>
+        <text x="180" y="305" text-anchor="middle" font-family="Arial, sans-serif" font-weight="800" font-size="16" fill="#7f1722" letter-spacing="2">2003</text>
+        <!-- Shield Border Text -->
+        <text x="41" y="140" text-anchor="middle" font-family="Arial, sans-serif" font-weight="800" font-size="15.5" fill="#111111" transform="rotate(90, 41, 140)" letter-spacing="1.2">UNIVERSITY OF</text>
+        <text x="319" y="140" text-anchor="middle" font-family="Arial, sans-serif" font-weight="800" font-size="15.5" fill="#111111" transform="rotate(-90, 319, 140)" letter-spacing="1.2">AND SCIENCES</text>
+        <text x="108" y="314" text-anchor="middle" font-family="Arial, sans-serif" font-weight="800" font-size="15" fill="#111111" transform="rotate(33, 108, 314)" letter-spacing="1">INFORMATION</text>
+        <text x="252" y="314" text-anchor="middle" font-family="Arial, sans-serif" font-weight="800" font-size="15" fill="#111111" transform="rotate(-33, 252, 314)" letter-spacing="1">TECHNOLOGY</text>
+      </svg>
+    `;
+
+    const DEFAULT_HEADER_SVG = `
+      <svg viewBox="0 0 1200 265" xmlns="http://www.w3.org/2000/svg">
+        <!-- Left Shield -->
+        <g transform="translate(15, 8) scale(0.54)">
+          <path d="M25,18 L335,18 L335,230 C335,310 180,375 180,375 C180,375 25,310 25,230 Z" fill="#ffffff" stroke="#111111" stroke-width="9"/>
+          <path d="M58,45 L302,45 L302,222 C302,285 180,342 180,342 C180,342 58,285 58,222 Z" fill="none" stroke="#111111" stroke-width="4"/>
+          <text x="180" y="102" text-anchor="middle" font-family="Arial Black, sans-serif" font-weight="900" font-size="64" fill="#7f1722" letter-spacing="4">UITS</text>
+          <polygon points="180,108 184,119 196,119 186,126 190,137 180,130 170,137 174,126 164,119 176,119" fill="#7f1722"/>
+          <path d="M180,140 C192,155 194,172 182,182 C186,170 180,164 176,170 C172,175 175,182 175,182 C164,173 168,154 180,140 Z" fill="#7f1722"/>
+          <path d="M178,195 L125,182 L125,252 L178,268 Z" fill="#1c244b"/>
+          <path d="M182,195 L235,182 L235,252 L182,268 Z" fill="#1c244b"/>
+          <text x="180" y="305" text-anchor="middle" font-family="Arial, sans-serif" font-weight="800" font-size="18" fill="#7f1722">2003</text>
+        </g>
+        <!-- Giant UITS Wordmark -->
+        <text x="235" y="152" font-family="Arial Black, Impact, sans-serif" font-weight="900" font-size="152" fill="#7f1722" letter-spacing="8">UITS</text>
+        <!-- Tagline -->
+        <text x="242" y="193" font-family="Brush Script MT, Georgia, cursive" font-style="italic" font-weight="700" font-size="29" fill="#111111">Future will be better than thy past</text>
+        <!-- PHP Family Initiative -->
+        <text x="795" y="192" font-family="Arial, sans-serif" font-style="italic" font-weight="700" font-size="19" fill="#007a33">An initiative of</text>
+        <text x="975" y="192" font-family="Georgia, serif" font-style="italic" font-weight="900" font-size="33" fill="#007a33">PHP</text>
+        <text x="1082" y="192" font-family="Brush Script MT, cursive" font-style="italic" font-size="25" fill="#007a33">Family</text>
+        <!-- Bottom Full University Name -->
+        <text x="22" y="246" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="40.5" fill="#7f1722" letter-spacing="0.6">University of Information Technology &amp; Sciences</text>
+      </svg>
+    `;
+
+    // State
+    let currentDocType = "LAB REPORT";
+    let sampleIndex = 0;
+
+    const samples = [
+      {
+        type: "LAB REPORT",
+        courseTitle: "Biopharmaceutics-I Practical",
+        courseCode: "BPH0916323P",
+        itemNo: "01",
+        itemName: "Disintegration Test",
+        teacherName: "Saurav Howlader",
+        teacherDesignation: "Assistant Professor, Department of Pharmacy",
+        teacherUniversity: "University of Information Technology and Sciences",
+        studentName: "Md. Jahid Hasan Jewel",
+        studentId: "0432410011091027",
+        studentBatch: "21th",
+        studentSemester: "6th (Autumn 2026)",
+        studentDept: "Pharmacy",
+        submissionDate: ""
+      },
+      {
+        type: "ASSIGNMENT",
+        courseTitle: "Pharmaceutical Engineering",
+        courseCode: "BPH0916321",
+        itemNo: "01",
+        itemName: "Engineering: Freeze drying and freeze dryer.",
+        teacherName: "Trisha Roy",
+        teacherDesignation: "Lecturer, Department of Pharmacy",
+        teacherUniversity: "University of Information Technology and Sciences",
+        studentName: "Faria Khan",
+        studentId: "0432410011091026",
+        studentBatch: "21th",
+        studentSemester: "6th (Autumn 2026)",
+        studentDept: "Pharmacy",
+        submissionDate: "06-08-2026"
+      }
+    ];
+
+    // DOM Elements
+    const headerContainer = document.getElementById("headerLogoContainer");
+    const watermarkContainer = document.getElementById("watermarkContainer");
+    const assetStatus = document.getElementById("assetStatus");
+
+    // Initialize Assets (Auto-detect local GitHub PNG files with SVG fallback)
+    function initAssets() {
+      headerContainer.innerHTML = DEFAULT_HEADER_SVG;
+      watermarkContainer.innerHTML = DEFAULT_SEAL_SVG;
+
+      const testHeader = new Image();
+      testHeader.onload = () => {
+        headerContainer.innerHTML = `<img src="new_logo.png" alt="UITS Logo" />`;
+        assetStatus.textContent = "Loaded Local UITS PNG Assets";
+      };
+      testHeader.src = "new_logo.png";
+
+      const testSeal = new Image();
+      testSeal.onload = () => {
+        watermarkContainer.innerHTML = `<img src="University_of_Information_Technology_and_Sciences_Seal.png" alt="UITS Watermark" />`;
+        assetStatus.textContent = "Loaded Local UITS PNG Assets";
+      };
+      testSeal.src = "University_of_Information_Technology_and_Sciences_Seal.png";
+    }
+
+    // Format ordinal suffixes like 6th -> 6<sup>th</sup>
+    function formatOrdinals(text) {
+      return text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/\b(\d+)(st|nd|rd|th)\b/gi, "$1<sup>$2</sup>");
+    }
+
+    // Sync Form Inputs -> Live A4 Preview
+    function updatePreview() {
+      const isLab = currentDocType === "LAB REPORT";
+      document.getElementById("pvDocType").textContent = currentDocType;
+      document.getElementById("labelItemNo").textContent = isLab ? "Experiment No" : "Assignment No";
+      document.getElementById("labelItemName").textContent = isLab ? "Experiment Name" : "Assignment Name";
+      document.getElementById("pvItemNoLabel").textContent = isLab ? "Experiment No" : "Assignment No";
+      document.getElementById("pvItemNameLabel").textContent = isLab ? "Experiment Name" : "Assignment Name";
+
+      document.getElementById("pvCourseTitle").textContent = document.getElementById("courseTitle").value;
+      document.getElementById("pvCourseCode").textContent = document.getElementById("courseCode").value;
+      document.getElementById("pvItemNo").textContent = document.getElementById("itemNo").value;
+      document.getElementById("pvItemName").innerHTML = document
+        .getElementById("itemName")
+        .value.replace(/\n/g, "<br>");
+
+      document.getElementById("pvTeacherName").textContent = document.getElementById("teacherName").value;
+      document.getElementById("pvTeacherDesignation").textContent = document.getElementById("teacherDesignation").value;
+      document.getElementById("pvTeacherUniversity").textContent = document.getElementById("teacherUniversity").value;
+
+      document.getElementById("pvStudentName").textContent = document.getElementById("studentName").value;
+      document.getElementById("pvStudentId").textContent = document.getElementById("studentId").value;
+      document.getElementById("pvStudentBatch").textContent = document.getElementById("studentBatch").value;
+      document.getElementById("pvStudentSemester").innerHTML = formatOrdinals(
+        document.getElementById("studentSemester").value
+      );
+      document.getElementById("pvStudentDept").textContent = document.getElementById("studentDept").value;
+      document.getElementById("pvSubmissionDate").textContent = document.getElementById("submissionDate").value;
+    }
+
+    function setDocType(type) {
+      currentDocType = type;
+      document.getElementById("tabLab").classList.toggle("active", type === "LAB REPORT");
+      document.getElementById("tabAssignment").classList.toggle("active", type === "ASSIGNMENT");
+      updatePreview();
+    }
+
+    document.getElementById("tabLab").addEventListener("click", () => setDocType("LAB REPORT"));
+    document.getElementById("tabAssignment").addEventListener("click", () => setDocType("ASSIGNMENT"));
+
+    // Attach live listeners to all inputs
+    document.querySelectorAll("input[type='text'], textarea").forEach((el) => {
+      el.addEventListener("input", updatePreview);
+    });
+
+    // Switch between Lab Report & Assignment Samples
+    document.getElementById("btnLoadSample").addEventListener("click", () => {
+      sampleIndex = (sampleIndex + 1) % samples.length;
+      const s = samples[sampleIndex];
+      document.getElementById("courseTitle").value = s.courseTitle;
+      document.getElementById("courseCode").value = s.courseCode;
+      document.getElementById("itemNo").value = s.itemNo;
+      document.getElementById("itemName").value = s.itemName;
+      document.getElementById("teacherName").value = s.teacherName;
+      document.getElementById("teacherDesignation").value = s.teacherDesignation;
+      document.getElementById("teacherUniversity").value = s.teacherUniversity;
+      document.getElementById("studentName").value = s.studentName;
+      document.getElementById("studentId").value = s.studentId;
+      document.getElementById("studentBatch").value = s.studentBatch;
+      document.getElementById("studentSemester").value = s.studentSemester;
+      document.getElementById("studentDept").value = s.studentDept;
+      document.getElementById("submissionDate").value = s.submissionDate;
+      setDocType(s.type);
+    });
+
+    // Save & Load Student Profile in LocalStorage
+    document.getElementById("btnSaveProfile").addEventListener("click", () => {
+      const profile = {
+        studentName: document.getElementById("studentName").value,
+        studentId: document.getElementById("studentId").value,
+        studentBatch: document.getElementById("studentBatch").value,
+        studentSemester: document.getElementById("studentSemester").value,
+        studentDept: document.getElementById("studentDept").value
+      };
+      localStorage.setItem("uits_student_profile", JSON.stringify(profile));
+      const btn = document.getElementById("btnSaveProfile");
+      btn.textContent = "Saved ✓";
+      setTimeout(() => (btn.textContent = "Save Info"), 1500);
+    });
+
+    function loadSavedProfile() {
+      const raw = localStorage.getItem("uits_student_profile");
+      if (!raw) return;
+      try {
+        const p = JSON.parse(raw);
+        if (p.studentName) document.getElementById("studentName").value = p.studentName;
+        if (p.studentId) document.getElementById("studentId").value = p.studentId;
+        if (p.studentBatch) document.getElementById("studentBatch").value = p.studentBatch;
+        if (p.studentSemester) document.getElementById("studentSemester").value = p.studentSemester;
+        if (p.studentDept) document.getElementById("studentDept").value = p.studentDept;
+      } catch (e) {}
+    }
+
+    // Custom File Uploads for Header Logo & Watermark
+    document.getElementById("uploadHeader").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        headerContainer.innerHTML = `<img src="${ev.target.result}" alt="Custom Header Logo" />`;
+        assetStatus.textContent = "Custom Header Logo Applied";
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("uploadSeal").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        watermarkContainer.innerHTML = `<img src="${ev.target.result}" alt="Custom Watermark Seal" />`;
+        assetStatus.textContent = "Custom Watermark Applied";
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("watermarkOpacity").addEventListener("input", (e) => {
+      watermarkContainer.style.opacity = e.target.value;
+    });
+
+    // Direct Single-Page A4 PDF Download
+    document.getElementById("btnDownloadPdf").addEventListener("click", async () => {
+      const btn = document.getElementById("btnDownloadPdf");
+      const originalText = btn.innerHTML;
+      btn.innerHTML = "⏳ Generating A4 PDF...";
+      btn.disabled = true;
+
+      const element = document.getElementById("a4-page");
+      const prevZoom = element.style.zoom;
+      element.style.zoom = "1";
+
+      const courseCode = (document.getElementById("courseCode").value || "UITS").trim().replace(/\s+/g, "_");
+      const studentId = (document.getElementById("studentId").value || "CoverPage").trim().slice(-4);
+      const docTag = currentDocType === "LAB REPORT" ? "Lab_Report" : "Assignment";
+      const filename = `${courseCode}_${docTag}_${studentId}.pdf`;
+
+      const opt = {
+        margin: 0,
+        filename: filename,
+        image: { type: "jpeg", quality: 0.98 },
+        html2canvas: {
+          scale: 2.5,
+          useCORS: true,
+          letterRendering: true,
+          scrollY: 0
+        },
+        jsPDF: {
+          unit: "mm",
+          format: "a4",
+          orientation: "portrait"
+        }
+      };
+
+      try {
+        await html2pdf().set(opt).from(element).save();
+      } finally {
+        element.style.zoom = prevZoom;
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+      }
+    });
+
+    // Boot
+    initAssets();
+    loadSavedProfile();
+    updatePreview();
+  </script>
+</body>
+</html>
